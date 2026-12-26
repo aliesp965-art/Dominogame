@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>دومینو کلاسیک</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101827;color:#f5f7fb;font-family:Tahoma,Arial,sans-serif}
+header{text-align:center;padding:20px;background:linear-gradient(135deg,#182b42,#102438);border-bottom:1px solid #34465d}header h1{margin:0 0 8px}header p{margin:0;color:#aabbd0;font-size:13px}
+main{max-width:950px;margin:auto;padding:15px}.panel{background:#19283b;border:1px solid #34465d;border-radius:16px;padding:15px;margin-bottom:14px}
+button,select{font:inherit;color:white;background:#253b55;border:1px solid #435773;border-radius:10px;padding:11px 14px;cursor:pointer}button.primary{background:#08765e;border-color:#159b79}button:disabled{opacity:.4;cursor:not-allowed}
+.controls,.actions,.side{display:flex;gap:9px;flex-wrap:wrap;align-items:center}select{max-width:100%}.status,.playerrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:#c5d5e7}.status strong{color:white}
+.board{min-height:145px;background:#102e2a;border:1px solid #286456;border-radius:14px;padding:15px;display:flex;align-items:center;gap:8px;overflow-x:auto;direction:ltr}
+.empty{margin:auto;color:#9bc5b9;direction:rtl;text-align:center}.tile{flex:0 0 auto;width:76px;height:40px;display:flex;background:#f4ead3;border:2px solid #d5c6a5;border-radius:7px;box-shadow:0 3px 7px #0005;padding:2px;direction:ltr}
+.half{width:50%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);place-items:center}.pip{width:6px;height:6px;background:#18202a;border-radius:50%}.sep{width:1px;background:#b8a98b;margin:1px}
+.hand{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.hand-button{padding:5px;background:transparent;border:2px solid transparent}.hand-button .tile{width:82px;height:44px}.small{font-size:12px;color:#a9bad0}.turn{color:#65dfb8}.side button.active{background:#08765e;border-color:#45cda4}
+.message{color:#d5e6f4;line-height:1.9;font-size:14px}h2{font-size:17px;margin:0 0 12px}footer{text-align:center;color:#8497ad;padding:12px;font-size:12px}
+.overlay{position:fixed;inset:0;background:#07101bdc;display:grid;place-items:center;padding:18px;z-index:5}.modal{width:min(440px,100%);background:#19283b;border:1px solid #425873;border-radius:20px;padding:23px}.modal p{color:#b9c9dc;line-height:1.9}.hidden{display:none!important}
+@media(max-width:500px){main{padding:10px}.tile{width:65px;height:35px}.pip{width:5px;height:5px}.hand-button .tile{width:70px;height:39px}header h1{font-size:23px}}
+</style></head>
+<body>
+<header><h1>🎲 دومینو کلاسیک</h1><p>بازی کلاسیک دومینو با مهره‌های نقطه‌ای</p></header>
+<main>
+<section class="panel"><div class="controls"><select id="mode"><option value="ai">بازی با هوش مصنوعی</option><option value="local">بازی دو نفره روی یک دستگاه</option></select><button class="primary" id="start">شروع بازی جدید</button></div></section>
+<section class="panel"><div class="status"><span>نوبت: <strong id="turn">—</strong></span><span>مهره‌های بانک: <strong id="stockCount">0</strong></span><span>وضعیت: <strong id="gameStatus">آماده بازی</strong></span></div></section>
+<section class="panel">
+<div class="playerrow"><strong id="opponentName">🤖 هوش مصنوعی</strong><span class="small" id="opponentCount">۷ مهره</span></div>
+<div class="board" id="board"><div class="empty">برای شروع، دکمه شروع بازی جدید را بزن.</div></div>
+<div class="side" style="margin-top:12px"><span class="small">محل قرار دادن مهره:</span><button id="leftSide">سمت چپ</button><button id="rightSide" class="active">سمت راست</button></div>
+</section>
+<section class="panel">
+<div class="playerrow"><strong id="handTitle">👤 مهره‌های شما</strong><span class="small" id="myCount">۷ مهره</span><span class="turn" id="myTurn"></span></div>
+<div class="hand" id="myHand"></div><div class="actions" style="margin-top:12px"><button class="primary" id="draw">برداشتن مهره از بانک</button><button id="pass">رد کردن نوبت</button></div>
+<p class="message" id="message">برای شروع بازی، دکمه شروع بازی جدید را بزن.</p>
+</section>
+<section class="panel"><h2>📖 قوانین بازی</h2><p class="message">هر بازیکن در شروع ۷ مهره دریافت می‌کند. باید مهره‌ای بگذاری که یکی از دو سر آن با عدد انتهای زنجیره برابر باشد. اگر مهره مناسب نداری، از بانک مهره بردار. اگر بانک خالی باشد، نوبت را رد کن. بازیکنی که زودتر مهره‌هایش تمام شود برنده است. اگر بازی قفل شود، بازیکنی که مجموع نقطه‌های کمتری دارد برنده می‌شود.</p></section>
+</main><footer>Domino Classic • نسخه وب</footer>
+<div class="overlay hidden" id="resultModal"><div class="modal"><h2 id="resultTitle">بازی تمام شد</h2><p id="resultText"></p><div class="controls"><button class="primary" id="again">بازی دوباره</button><button id="closeResult">بستن</button></div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const pipPositions={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,3,6,2,5,8]};
+let players=[[],[]],stock=[],board=[],turn=0,mode='ai',gameOver=true,passes=0,nextId=1,aiTimer=null,selectedSide='right';
+function makeTile(a,b){return {a,b,id:nextId++};}
+function makeHalf(v){const h=document.createElement('span');h.className='half';pipPositions[v].forEach(pos=>{const d=document.createElement('i');d.className='pip';d.style.gridColumn=(pos%3)+1;d.style.gridRow=Math.floor(pos/3)+1;h.appendChild(d)});return h}
+function tileNode(t){const e=document.createElement('div');e.className='tile';const s=document.createElement('i');s.className='sep';e.append(makeHalf(t.a),s,makeHalf(t.b));return e}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startGame(){clearTimeout(aiTimer);mode=$('mode').value;let all=[];nextId=1;for(let a=0;a<=6;a++)for(let b=a;b<=6;b++)all.push(makeTile(a,b));shuffle(all);players=[all.splice(0,7),all.splice(0,7)];stock=all;board=[];turn=0;passes=0;gameOver=false;selectedSide='right';$('resultModal').classList.add('hidden');$('gameStatus').textContent='در حال بازی';$('message').textContent='نوبت شماست؛ یکی از مهره‌ها را انتخاب کن.';update()}
+function ends(){return board.length?{left:board[0].a,right:board[board.length-1].b}:null}
+function legalMoves(hand){if(!board.length)return hand.map((t,i)=>({i,side:'right'}));let e=ends(),m=[];hand.forEach((t,i)=>{if(t.a===e.left||t.b===e.left)m.push({i,side:'left'});if(t.a===e.right||t.b===e.right)m.push({i,side:'right'})});return m}
+function placeTile(p,i,side){if(gameOver||p!==turn)return false;let hand=players[p],t=hand[i];if(!t)return false;if(board.length){let e=ends();if(side==='right'){if(t.a===e.right)board.push(t);else if(t.b===e.right)board.push(makeTile(t.b,t.a));else return false}else{if(t.b===e.left)board.unshift(t);else if(t.a===e.left)board.unshift(makeTile(t.b,t.a));else return false}}else board.push(t);hand.splice(i,1);passes=0;if(!hand.length){finish(p,p===0?'شما تمام مهره‌هایت را تمام کردی.':'حریف تمام مهره‌هایش را تمام کرد.');return true}$('message').textContent='مهره با موفقیت روی زمین قرار گرفت.';nextTurn();return true}
+function nextTurn(){turn=1-turn;update();if(mode==='ai'&&turn===1&&!gameOver)aiTimer=setTimeout(aiPlay,650)}
+function drawTile(){if(gameOver||turn!==0)return;if(!stock.length){$('message').textContent='بانک خالی است؛ اگر حرکت نداری نوبت را رد کن.';return}players[0].push(stock.pop());$('message').textContent='یک مهره از بانک برداشتی.';update()}
+function passTurn(){if(gameOver||turn!==0)return;if(legalMoves(players[0]).length){$('message').textContent='هنوز حرکت مجاز داری؛ یکی از مهره‌ها را بازی کن.';return}if(stock.length){$('message').textContent='تا وقتی بانک مهره دارد، ابتدا مهره بردار.';return}passes++;if(passes>=2){finishBlocked();return}$('message').textContent='نوبت رد شد.';nextTurn()}
+function aiPlay(){if(gameOver||turn!==1)return;let h=players[1],m=legalMoves(h);while(!m.length&&stock.length){h.push(stock.pop());m=legalMoves(h)}if(!m.length){passes++;if(passes>=2){finishBlocked();return}$('message').textContent='هوش مصنوعی حرکتی ندارد و نوبتش را رد کرد.';nextTurn();return}m.sort((x,y)=>{let a=h[x.i],b=h[y.i];return(b.a+b.b+(b.a===b.b?2:0))-(a.a+a.b+(a.a===a.b?2:0))});placeTile(1,m[0].i,m[0].side)}
+function finish(p,reason){gameOver=true;clearTimeout(aiTimer);$('resultTitle').textContent=p===0?'شما برنده شدید! 🎉':(mode==='ai'?'هوش مصنوعی برنده شد.':'بازیکن دوم برنده شد.');$('resultText').textContent=reason;$('gameStatus').textContent='پایان بازی';$('resultModal').classList.remove('hidden');update()}
+function finishBlocked(){gameOver=true;clearTimeout(aiTimer);let sums=players.map(h=>h.reduce((s,t)=>s+t.a+t.b,0));$('resultTitle').textContent='بازی قفل شد';$('resultText').textContent=sums[0]===sums[1]?'مجموع نقطه‌ها برابر است؛ بازی مساوی شد.':sums[0]<sums[1]?'شما با مجموع نقطه کمتر برنده شدید!':'حریف با مجموع نقطه کمتر برنده شد.';$('gameStatus').textContent='بازی قفل شد';$('resultModal').classList.remove('hidden');update()}
+function update(){$('turn').textContent=gameOver?'—':(turn===0?'بازیکن ۱':'بازیکن ۲');$('stockCount').textContent=stock.length;$('opponentName').textContent=mode==='ai'?'🤖 هوش مصنوعی':'👤 بازیکن ۲';$('opponentCount').textContent=players[1].length+' مهره';$('myCount').textContent=players[turn].length+' مهره';$('handTitle').textContent=turn===0?'👤 مهره‌های بازیکن ۱':'👤 مهره‌های بازیکن ۲';$('myTurn').textContent=gameOver?'':(turn===0?'نوبت شما':'نوبت حریف');let b=$('board');b.innerHTML='';if(!board.length){let e=document.createElement('div');e.className='empty';e.textContent='اولین مهره را در هر جهتی قرار بده';b.appendChild(e)}else board.forEach(t=>b.appendChild(tileNode(t)));let h=$('myHand');h.innerHTML='';players[turn].forEach((t,i)=>{let btn=document.createElement('button');btn.className='hand-button';btn.appendChild(tileNode(t));btn.disabled=gameOver||(mode==='ai'&&turn===1);btn.addEventListener('click',()=>{if(gameOver||turn!==0)return;let moves=legalMoves(players[0]).filter(m=>m.i===i);if(!moves.length){$('message').textContent='این مهره با دو سر زنجیره جور نیست.';return}let chosen=moves.find(m=>m.side===selectedSide)||moves[0];placeTile(0,i,chosen.side)});h.appendChild(btn)});$('draw').disabled=gameOver||turn!==0||!stock.length;$('pass').disabled=gameOver||turn!==0;$('leftSide').classList.toggle('active',selectedSide==='left');$('rightSide').classList.toggle('active',selectedSide==='right')}
+$('start').addEventListener('click',startGame);$('again').addEventListener('click',startGame);$('closeResult').addEventListener('click',()=>$('resultModal').classList.add('hidden'));$('draw').addEventListener('click',drawTile);$('pass').addEventListener('click',passTurn);$('leftSide').addEventListener('click',()=>{selectedSide='left';update()});$('rightSide').addEventListener('click',()=>{selectedSide='right';update()});$('mode').addEventListener('change',()=>{if(!gameOver)startGame()});update();
+</script></body></html>
